@@ -1,0 +1,20 @@
+# Keep the image lean: only ship what `pip install ".[bots]"` needs.
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+*.egg
+
+# VCS + tooling local to the dev machine, not the product.
+.git/
+.gitignore
+.claude/
+
+# Docs + scratch that aren't part of the installed package.
+handoff.md
+BOTS.md
+requirements-bots.txt
+
+# Secrets must never enter an image layer.
+.env

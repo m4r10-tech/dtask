@@ -1,0 +1,13 @@
+# Optional deps for the dtask chat bots.
+# The Telegram bot needs NONE of these (stdlib only). The Discord bot needs
+# discord.py. Voice notes (on either bot) need vosk + ffmpeg on your system.
+#
+#   pip install -r requirements-bots.txt
+# or, from the project dir:
+#   python3 -m pip install ".[bots]"   # installs discord.py + vosk
+#
+# System dependency (cannot be pip-installed): ffmpeg
+#   sudo apt install ffmpeg        # Debian/Ubuntu
+#   brew install ffmpeg            # macOS
+discord.py>=2.0
+vosk

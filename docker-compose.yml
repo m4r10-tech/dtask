@@ -1,0 +1,50 @@
+# dtask bots, 24/7. Two services from one image:
+#   - discord : runs `dtask-dc` (Discord server mode + slash + reminder loop)
+#   - telegram: runs `dtask-tg` (personal Telegram bot, stdlib only)
+# Each gets its own data volume (their per-user/per-guild JSON stores are
+# name-prefixed so they wouldn't collide anyway — separate keeps it tidy); both
+# share the Vosk model cache so the ~40 MB Spanish model is downloaded once.
+#
+# Put your tokens in a .env file next to this one (see .env.example); never
+# commit .env. Then:
+#     docker compose up -d --build
+#     docker compose logs -f discord
+
+services:
+  discord:
+    build: .
+    image: dtask:0.6.0
+    container_name: dtask-dc
+    restart: unless-stopped
+    command: ["dtask-dc"]
+    env_file: .env
+    environment:
+      # Stores persist on the named volumes below.
+      - DTASK_BOT_DIR=/data/dtask-bot
+      # Uncomment to publish /dtask slash commands globally instead of per-guild
+      # (Discord caches globals up to ~1h):
+      # - DTASK_DC_SYNC=global
+    volumes:
+      - dc-data:/data/dtask-bot
+      - model-cache:/data/.cache/dtask
+
+  telegram:
+    build: .
+    image: dtask:0.6.0
+    container_name: dtask-tg
+    restart: unless-stopped
+    command: ["dtask-tg"]
+    env_file: .env
+    environment:
+      - DTASK_BOT_DIR=/data/dtask-bot
+      # Multi-user so each Telegram chatter gets their own store inside the data
+      # volume (set 0 to share one store instead):
+      - DTASK_MULTIUSER=1
+    volumes:
+      - tg-data:/data/dtask-bot
+      - model-cache:/data/.cache/dtask
+
+volumes:
+  dc-data:
+  tg-data:
+  model-cache:

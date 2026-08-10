@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dtask"
+version = "0.6.0"
+description = "A tiny terminal task manager (do task) — CLI, Telegram & Discord bots, voice notes, scheduled event reminders."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+keywords = ["todo", "task", "cli", "task-manager", "productivity", "due-date", "tags", "shell-completion", "telegram", "discord", "voice", "bot", "reminders", "events", "community"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Utilities",
+]
+
+# Registers commands on the user's PATH after `pip install` / `pipx install`,
+# so nobody has to type "python3 ..." or configure aliases. The bots are long-
+# running processes; `dtask-tg`/`dtask-dc` need their extra deps (see below).
+[project.scripts]
+dtask = "dtask:main"
+dtask-tg = "dtask_tg:main"   # Telegram bot — stdlib only, just needs a token
+dtask-dc = "dtask_dc:main"   # Discord bot — needs the `discord` extra
+
+# The CLI stays dependency-free (stdlib only). Bots add optional deps: install
+# exactly what you use with `pip install "dtask[telegram]"`, `pip install
+# "dtask[discord]"`, or `pip install "dtask[bots]"` for everything with Discord.
+# (The Telegram bot uses only the stdlib, so the `discord` extra just bundles
+# discord.py; `voice` just bundles vosk.)
+[project.optional-dependencies]
+discord = ["discord.py>=2.0"]
+vosk = ["vosk"]
+bots = ["discord.py>=2.0", "vosk"]
+
+[tool.setuptools]
+# Flat top-level modules (namespaced under dtask_* to avoid colliding in
+# site-packages). `dtask` is the zero-dependency CLI core; the rest are bots.
+py-modules = ["dtask", "dtask_bot", "dtask_tg", "dtask_dc", "dtask_voice"]
