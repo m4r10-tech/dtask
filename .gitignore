@@ -14,9 +14,6 @@ dist/
 # Claude Code local settings (per-machine permissions, not part of the product)
 .claude/
 
-# Handoff scratch (kept in-repo intentionally; commented to document choice)
-# handoff.md  -- we DO want handoff.md tracked
-
 # Secrets kept in .env for docker-compose; the example template is tracked.
 .env
 *.env.local
